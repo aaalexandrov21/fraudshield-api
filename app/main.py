@@ -1,4 +1,3 @@
-import json
 import time
 from collections import defaultdict
 from typing import Literal
@@ -95,7 +94,7 @@ def check_transaction(tx: TransactionRequest) -> FraudCheckResponse:
     triggered_rules: list[str] = []
 
     if tx.amount > settings.high_amount_threshold:
-        score += 10
+        score += 40
         triggered_rules.append("HIGH_AMOUNT")
 
     if tx.country.upper() in settings.risky_countries:
