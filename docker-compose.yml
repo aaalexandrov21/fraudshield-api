@@ -1,0 +1,27 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: fraudshield-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    image: ghcr.io/aaalexandrov21/fraudshield-api:latest
+    container_name: fraudshield-api
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      HIGH_AMOUNT_THRESHOLD: ${HIGH_AMOUNT_THRESHOLD:-10000}
+      MAX_TX_PER_MINUTE: ${MAX_TX_PER_MINUTE:-5}
+      RISKY_COUNTRIES: ${RISKY_COUNTRIES:-KP,IR,SY,CU}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
