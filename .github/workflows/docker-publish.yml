@@ -23,14 +23,16 @@ jobs:
         run: docker build -t fraudshield-scan:local .
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "fraudshield-scan:local"
-          format: "table"
-          output: "trivy-report.txt"
-          severity: "CRITICAL,HIGH"
-          ignore-unfixed: true
-          exit-code: "0"
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --no-progress \
+            --format table \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --exit-code 0 \
+            fraudshield-scan:local > trivy-report.txt
 
       - name: Print Trivy report
         run: cat trivy-report.txt
