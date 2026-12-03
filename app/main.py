@@ -4,6 +4,8 @@ from typing import Literal
 
 import redis
 from fastapi import FastAPI
+from prometheus_client import Counter
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -12,6 +14,14 @@ app = FastAPI(
     title="FraudShield API",
     description="Real-time payment anti-fraud scoring service",
     version=settings.app_version,
+)
+
+Instrumentator(should_group_status_codes=False).instrument(app).expose(app)
+
+VERDICTS_TOTAL = Counter(
+    "fraudshield_verdicts_total",
+    "Total number of anti-fraud verdicts issued",
+    ["verdict"],
 )
 
 _memory_velocity: dict[str, list[float]] = defaultdict(list)
@@ -114,6 +124,8 @@ def check_transaction(tx: TransactionRequest) -> FraudCheckResponse:
         verdict = "REVIEW"
     else:
         verdict = "APPROVE"
+
+    VERDICTS_TOTAL.labels(verdict=verdict).inc()
 
     return FraudCheckResponse(
         user_id=tx.user_id,

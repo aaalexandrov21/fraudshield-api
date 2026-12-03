@@ -101,3 +101,14 @@ def test_invalid_amount_returns_422() -> None:
     }
     response = client.post("/api/v1/check", json=payload)
     assert response.status_code == 422
+
+
+def test_metrics_endpoint() -> None:
+    client.post(
+        "/api/v1/check",
+        json={"user_id": "metrics_user", "amount": 100.0, "currency": "USD", "country": "US"},
+    )
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "http_requests_total" in response.text
+    assert "fraudshield_verdicts_total" in response.text
